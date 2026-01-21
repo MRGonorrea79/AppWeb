@@ -93,7 +93,7 @@
                     <td th:text="${prenda.stock}"></td>
                     <td th:text="${prenda.tipoPrenda.descripcion}"></td>
                     <td class="acciones-td">
-                        <a th:href="${tipoUrl != null ? '/prendas/editar/' + prenda.id + '?tipo=' + tipoUrl + '&tipoPrendaId=' + tipoPrendaId : '/prendas/editar/' + prenda.id}" class="btn-accion btn-editar">✏️</a>
+                        <a th:href="${tipoUrl != null ? '/prendas/editar/' + prenda.id + '?tipo=' + tipoUrl + '&tipoPrendaId=' + tipoPrendaId : '/prendas/editar/' + prenda.id}" class="btn-accion btn-editar"></a>
                         <a th:href="${tipoUrl != null ? '/prendas/eliminar/' + prenda.id + '?tipo=' + tipoUrl + '&tipoPrendaId=' + tipoPrendaId : '/prendas/eliminar/' + prenda.id}" class="btn-accion btn-eliminar">🗑️</a>
                         <a th:href="${tipoUrl != null ? '/prendas/' + prenda.id + '?tipo=' + tipoUrl + '&tipoPrendaId=' + tipoPrendaId : '/prendas/' + prenda.id}" class="btn-detalle">Ver Detalle</a>
                     </td>
@@ -114,13 +114,13 @@
     const urlParams = new URLSearchParams(window.location.search);
 
     if (urlParams.get('eliminado') === 'true') {
-        alert('✅ ¡Prenda eliminada exitosamente!\n\nLa prenda ha sido eliminada correctamente de la base de datos.');
+        alert('¡Prenda eliminada exitosamente!\n\nLa prenda ha sido eliminada correctamente de la base de datos.');
         window.history.replaceState({}, document.title, window.location.pathname);
     } else if (urlParams.get('creado') === 'true') {
-        alert('✅ ¡Prenda creada exitosamente!\n\nLa prenda ha sido agregada correctamente a la base de datos.');
+        alert('¡Prenda creada exitosamente!\n\nLa prenda ha sido agregada correctamente a la base de datos.');
         window.history.replaceState({}, document.title, window.location.pathname);
     } else if (urlParams.get('actualizado') === 'true') {
-        alert('✅ ¡Prenda actualizada exitosamente!\n\nLa prenda ha sido actualizada correctamente en la base de datos.');
+        alert('¡Prenda actualizada exitosamente!\n\nLa prenda ha sido actualizada correctamente en la base de datos.');
         window.history.replaceState({}, document.title, window.location.pathname);
     }
     /*]]>*/
