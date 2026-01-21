@@ -246,33 +246,35 @@ public class GestionarPrendasController {
 
     @GetMapping("/prendas/filtrar/nombre")
     public String filtrarPrendaNombre(
-            @RequestParam("nombre") String nombre,
-            @RequestParam(required = false) String tipo,
-            @RequestParam(required = false) Long tipoPrendaId,
+            @RequestParam String nombre,
+            @RequestParam Long tipoPrendaId,
             Model model) {
 
-        List<Prenda> prendas = prendaDAO.obtenerPrendasNombre(nombre);
+        List<Prenda> prendas = prendaDAO.obtenerPrendasNombre(nombre, tipoPrendaId);
+
         model.addAttribute("prendas", prendas);
-        model.addAttribute("tipoUrl", tipo);
         model.addAttribute("tipoPrendaId", tipoPrendaId);
+        model.addAttribute("tipoUrl", mapearTipoPrendaIdARuta(tipoPrendaId));
 
         return "lista-prendas";
     }
+
 
     @GetMapping("/prendas/filtrar/talla")
     public String filtrarPrendaTalla(
-            @RequestParam("talla") String talla,
-            @RequestParam(required = false) String tipo,
-            @RequestParam(required = false) Long tipoPrendaId,
+            @RequestParam String talla,
+            @RequestParam Long tipoPrendaId,
             Model model) {
 
-        List<Prenda> prendas = prendaDAO.obtenerPrendasTalla(talla);
+        List<Prenda> prendas = prendaDAO.obtenerPrendasTalla(talla, tipoPrendaId);
+
         model.addAttribute("prendas", prendas);
-        model.addAttribute("tipoUrl", tipo);
         model.addAttribute("tipoPrendaId", tipoPrendaId);
+        model.addAttribute("tipoUrl", mapearTipoPrendaIdARuta(tipoPrendaId));
 
         return "lista-prendas";
     }
+
 
 
 

@@ -9,17 +9,30 @@ import java.util.List;
 @Repository
 public interface PrendaDAO extends JpaRepository<Prenda, Long> {
 
-    /* =========================
-       MÉTODOS DERIVADOS JPA
-       ========================= */
-
-    List<Prenda> findByTipoPrendaId(Long tipoPrendaId);
 
     List<Prenda> findByNombreContainingIgnoreCase(String nombre);
 
     List<Prenda> findByTalla(String talla);
 
+    List<Prenda> findByTipoPrendaId(Long tipoPrendaId);
 
+    List<Prenda> findByNombreContainingIgnoreCaseAndTipoPrendaId(
+            String nombre,
+            Long tipoPrendaId
+    );
+
+    List<Prenda> findByTallaIgnoreCaseAndTipoPrendaId(
+            String talla,
+            Long tipoPrendaId
+    );
+
+    default List<Prenda> obtenerPrendasNombre(String nombre, Long tipoPrendaId) {
+        return findByNombreContainingIgnoreCaseAndTipoPrendaId(nombre, tipoPrendaId);
+    }
+
+    default List<Prenda> obtenerPrendasTalla(String talla, Long tipoPrendaId) {
+        return findByTallaIgnoreCaseAndTipoPrendaId(talla, tipoPrendaId);
+    }
 
     default void eliminarPrenda(Prenda prenda) {
         delete(prenda);
