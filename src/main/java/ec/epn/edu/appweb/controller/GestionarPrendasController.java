@@ -47,21 +47,28 @@ public class GestionarPrendasController {
     public String guardar(@ModelAttribute Prenda prenda,
                           @RequestParam(required = false) String tipo,
                           @RequestParam(required = false) Long tipoPrendaId) {
-        prendaDAO.save(prenda);
 
-        // Usar tipoPrendaId como prioridad
-        if (tipoPrendaId != null) {
-            String rutaTipo = mapearTipoPrendaIdARuta(tipoPrendaId);
-            return "redirect:/" + rutaTipo + "?creado=true";
-        }
+        // Debug logs
+        System.out.println("=== GUARDANDO PRENDA ===");
+        System.out.println("Prenda nombre: " + prenda.getNombre());
+        System.out.println("Prenda tipoPrenda: " + prenda.getTipoPrenda());
+        System.out.println("Prenda tipoPrenda.id: " + (prenda.getTipoPrenda() != null ? prenda.getTipoPrenda().getId() : "null"));
+        System.out.println("tipo recibido: " + tipo);
+        System.out.println("tipoPrendaId recibido: " + tipoPrendaId);
 
-        // Redirigir a la lista filtrada si hay tipo, o a todas las prendas si no
-        if (tipo != null && !tipo.isEmpty()) {
-            return "redirect:/" + tipo + "?creado=true";
-        }
+        // Guardar la prenda
+        Prenda prendaGuardada = prendaDAO.save(prenda);
 
-        return "redirect:/prendas?creado=true";
+        // OBTENER EL TIPO DE PRENDA DIRECTAMENTE DE LA PRENDA GUARDADA
+        Long tipoPrendaIdReal = prendaGuardada.getTipoPrenda().getId();
+        System.out.println("tipoPrendaId de la prenda guardada: " + tipoPrendaIdReal);
+
+        String rutaTipo = mapearTipoPrendaIdARuta(tipoPrendaIdReal);
+        System.out.println("Redirigiendo a: /" + rutaTipo + "?creado=true");
+
+        return "redirect:/" + rutaTipo + "?creado=true";
     }
+
 
     @GetMapping("/prendas/editar/{id}")
     public String editar(@PathVariable Long id,
