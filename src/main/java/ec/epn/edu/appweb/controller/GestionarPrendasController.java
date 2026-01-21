@@ -183,7 +183,7 @@ public class GestionarPrendasController {
         List<Prenda> prendas = prendaDAO.obtenerPrendasNombre(nombre);
         model.addAttribute("prendas", prendas);
 
-        return "lista_prendas";
+        return "lista-prendas";
     }
 
     @GetMapping("/prendas/filtrar/talla")
@@ -194,7 +194,7 @@ public class GestionarPrendasController {
         List<Prenda> prendas = prendaDAO.obtenerPrendasTalla(talla);
         model.addAttribute("prendas", prendas);
 
-        return "lista_prendas";
+        return "lista-prendas";
     }
 
 
