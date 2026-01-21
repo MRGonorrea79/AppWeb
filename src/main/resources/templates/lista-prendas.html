@@ -1,42 +1,107 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Lista de Prendas</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" th:href="@{/styles2.css}">
+    <title th:text="'Gestión ' + ${tipoPrendaNombre ?: 'Prendas'}">Gestión Prendas</title>
 </head>
 <body>
+<header>
+    <div class="logo">
+        <img th:src="@{/img/LogoMP.png}" alt="logoEmpresa" width="100" height="100">
+        <h1 th:text="'Gestión de ' + ${tipoPrendaNombre ?: 'Prendas'}">Gestión de Prendas</h1>
+    </div>
+    <ol>
+        <li>
+            <a class="btn-db" th:href="@{/dashboard}" title="Ir al dashboard" aria-label="Ir al dashboard">
+                <img th:src="@{/img/dashboard.png}" alt="Dashboard" width="24" height="24">
+            </a>
+        </li>
+        <li>
+            <a class="btn-cs" th:href="@{/logout}" title="Cerrar sesión" aria-label="Cerrar sesión">
+                <img th:src="@{/img/salida.png}" alt="Salir" width="24" height="24">
+            </a>
+        </li>
+    </ol>
+</header>
 
-<h2>Lista de Prendas</h2>
+<div class="dashboard-content">
+    <div class="contenedor-crud">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 class="titulo-gestion" th:text="'Administración de ' + ${tipoPrendaNombre ?: 'Prendas'}">Administración de Prendas</h2>
+            <a th:href="@{/prendas/agregar(tipo=${tipoUrl})}" class="btn-gestion" style="padding: 10px 20px; text-decoration: none;">➕ Agregar Prenda</a>
+        </div>
+        <div class="tabla-container">
+            <h3 class="subtitulo-gestion" th:text="'Lista de ' + ${tipoPrendaNombre ?: 'Prendas'}">Lista de Prendas</h3>
+            <div class="filtros-container">
+                <form th:action="@{/prendas/filtrar/nombre}" method="get" class="buscador-container">
+                    <input type="text"
+                           name="nombre"
+                           class="input-buscar"
+                           placeholder="Buscar por nombre..."
+                           required>
+                    <button type="submit" class="btn-gestion">🔍</button>
+                </form>
+                <form th:action="@{/prendas/filtrar/talla}" method="get" class="filtro-talla-container">
+                    <select name="talla" class="select-filtro" required>
+                        <option value="">Seleccione talla</option>
+                        <option value="XS">XS</option>
+                        <option value="S">S</option>
+                        <option value="M">M</option>
+                        <option value="L">L</option>
+                        <option value="XL">XL</option>
+                        <option value="XXL">XXL</option>
+                    </select>
+                    <button type="submit" class="btn-gestion">Filtrar</button>
+                </form>
 
-<a th:href="@{/prendas/agregar}">Agregar Prenda</a>
+            </div>
+            <table class="tabla-crud">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Imagen</th>
+                    <th>Nombre</th>
+                    <th>Talla</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Tipo</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+                <tbody id="tablaProductos">
+                <tr th:if="${prendas == null || prendas.isEmpty()}">
+                    <td colspan="8" style="text-align: center; padding: 40px; color: #666;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">📦</div>
+                        <p style="font-size: 18px; margin: 10px 0;">No hay prendas disponibles</p>
+                        <p style="font-size: 14px; color: #999;">Haz clic en "Agregar Prenda" para comenzar</p>
+                    </td>
+                </tr>
+                <tr th:each="prenda : ${prendas}">
+                    <td th:text="${prenda.id}"></td>
+                    <td>
+                        <img th:src="${prenda.imagenUrl}" alt="Prenda" class="img-tabla">
+                    </td>
+                    <td th:text="${prenda.nombre}"></td>
+                    <td th:text="${prenda.talla}"></td>
+                    <td th:text="${prenda.precio}"></td>
+                    <td th:text="${prenda.stock}"></td>
+                    <td th:text="${prenda.tipoPrenda.descripcion}"></td>
+                    <td class="acciones-td">
+                        <a th:href="@{/prendas/editar/{id}(id=${prenda.id})}" class="btn-accion btn-editar">✏️</a>
+                        <a th:href="@{/prendas/eliminar/{id}(id=${prenda.id})}" class="btn-accion btn-eliminar" onclick="return confirm('¿Eliminar prenda?')">🗑️</a>
+                        <a th:href="@{/prendas/{id}(id=${prenda.id})}" class="btn-detalle">Ver Detalle</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 
-<table border="1">
-    <tr>
-        <th>Nombre</th>
-        <th>Talla</th>
-        <th>Tipo</th>
-        <th>Precio</th>
-        <th>Stock</th>
-        <th>Acciones</th>
-    </tr>
-
-    <tr th:each="p : ${prendas}">
-        <td th:text="${p.nombre}"></td>
-        <td th:text="${p.talla}"></td>
-        <td th:text="${p.tipoPrenda.nombre}"></td>
-        <td th:text="${p.precio}"></td>
-        <td th:text="${p.stock}"></td>
-        <td>
-            <a th:href="@{/prendas/detalle/{id}(id=${p.id})}">Ver</a> |
-            <a th:href="@{/prendas/editar/{id}(id=${p.id})}">Editar</a> |
-            <a th:href="@{/prendas/eliminar/{id}(id=${p.id})}"
-               onclick="return confirm('¿Eliminar prenda?')">Eliminar</a>
-        </td>
-    </tr>
-</table>
-
-<br>
-<a th:href="@{/inicio}">Volver</a>
-
+<footer class="footer">
+    <p>&copy;Todos los derechos reservados 2025</p>
+</footer>
 </body>
 </html>

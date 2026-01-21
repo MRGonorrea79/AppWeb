@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmación</title>
+    <link rel="stylesheet" th:href="@{/styles2.css}">
+</head>
+<body>
+<header>
+    <div class="logo">
+        <img th:src="@{/img/LogoMP.png}" alt="logoEmpresa" width="100" height="100">
+        <h1>Acción Confirmada</h1>
+    </div>
+</header>
+
+<div class="dashboard-content">
+    <div class="contenedor-crud" style="text-align: center; padding: 50px;">
+        <div style="font-size: 80px; color: #28a745; margin-bottom: 20px;">✅</div>
+        <h2 class="titulo-gestion" style="color: #28a745; margin-bottom: 20px;">¡Acción Realizada Correctamente!</h2>
+        <p style="font-size: 16px; color: #666; margin-bottom: 30px;">
+            La operación se ha completado exitosamente.
+        </p>
+        <a th:href="${tipoOrigen != null ? '/' + tipoOrigen : '/prendas'}"
+           class="btn-gestion"
+           style="padding: 12px 30px; text-decoration: none; font-size: 16px;">
+            🔙 Volver a Prendas
+        </a>
+        <a th:href="@{/dashboard}"
+           class="btn-gestion"
+           style="padding: 12px 30px; text-decoration: none; font-size: 16px; background-color: #6c757d; margin-left: 10px;">
+            🏠 Ir al Dashboard
+        </a>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>&copy;Todos los derechos reservados 2025</p>
+</footer>
+</body>
+</html>
+
