@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agregar Proveedor</title>
+    <link rel="stylesheet" th:href="@{/styles2.css}">
+</head>
+<body>
+<header>
+    <div class="logo">
+        <img th:src="@{/img/LogoMP.png}" alt="logoEmpresa" width="100" height="100">
+        <h1>Agregar Nuevo Proveedor</h1>
+    </div>
+    <ol>
+        <li>
+            <a class="btn-db" th:href="@{/pantalla-inicial}" title="Ir a pantalla inicial" aria-label="Ir a pantalla inicial">
+                <img th:src="@{/img/dashboard.png}" alt="Dashboard" width="24" height="24">
+            </a>
+        </li>
+        <li>
+            <a class="btn-cs" th:href="@{/logout}" title="Cerrar sesión" aria-label="Cerrar sesión">
+                <img th:src="@{/img/salida.png}" alt="Salir" width="24" height="24">
+            </a>
+        </li>
+    </ol>
+</header>
+
+<div class="dashboard-content">
+    <div class="contenedor-crud">
+        <h2 class="titulo-gestion">Formulario de Nuevo Proveedor</h2>
+
+        <form th:action="@{/proveedores}" th:object="${proveedor}" method="post" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: bold;">Nombre del Proveedor:</label>
+                <input th:field="*{nombre}"
+                       type="text"
+                       required
+                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;"
+                       placeholder="Ej: Textiles SA">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: bold;">Contacto:</label>
+                <input th:field="*{contacto}"
+                       type="text"
+                       required
+                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;"
+                       placeholder="Ej: contacto@textiles.com | +593 99 123 4567">
+                <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">
+                    Puedes incluir email, teléfono o ambos
+                </small>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 10px; font-weight: bold;">Tipo de Prendas que Provee:</label>
+                <div style="border: 1px solid #ddd; border-radius: 4px; padding: 15px; background-color: #f9f9f9;">
+                    <div th:each="tipo : ${tiposPrenda}" style="margin-bottom: 10px;">
+                        <label style="display: flex; align-items: center; cursor: pointer; padding: 8px; border-radius: 4px; transition: background-color 0.2s;"
+                               onmouseover="this.style.backgroundColor='#e9ecef'"
+                               onmouseout="this.style.backgroundColor='transparent'">
+                            <input type="checkbox"
+                                   name="tiposPrendaIds"
+                                   th:value="${tipo.id}"
+                                   style="width: 18px; height: 18px; margin-right: 10px; cursor: pointer;">
+                            <span th:text="${tipo.descripcion}" style="font-size: 14px;"></span>
+                        </label>
+                    </div>
+                </div>
+                <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">
+                    Selecciona uno o más tipos de prendas que el proveedor ofrece
+                </small>
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button type="submit"
+                        class="btn-gestion"
+                        style="padding: 12px 30px; cursor: pointer; border: none;">
+                    💾 Guardar Proveedor
+                </button>
+                <a th:href="@{/proveedores}"
+                   class="btn-gestion"
+                   style="padding: 12px 30px; text-decoration: none; background-color: #6c757d;">
+                    ❌ Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>&copy; Todos los derechos reservados 2025</p>
+</footer>
+</body>
+</html>

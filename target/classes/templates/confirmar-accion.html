@@ -12,30 +12,69 @@
         <img th:src="@{/img/LogoMP.png}" alt="logoEmpresa" width="100" height="100">
         <h1>Acción Confirmada</h1>
     </div>
+    <ol>
+        <li>
+            <a class="btn-db" th:href="@{/pantalla-inicial}" title="Ir a pantalla inicial" aria-label="Ir a pantalla inicial">
+                <img th:src="@{/img/dashboard.png}" alt="Dashboard" width="24" height="24">
+            </a>
+        </li>
+        <li>
+            <a class="btn-cs" th:href="@{/logout}" title="Cerrar sesión" aria-label="Cerrar sesión">
+                <img th:src="@{/img/salida.png}" alt="Salir" width="24" height="24">
+            </a>
+        </li>
+    </ol>
 </header>
 
 <div class="dashboard-content">
     <div class="contenedor-crud" style="text-align: center; padding: 50px;">
-        <div style="font-size: 80px; color: #28a745; margin-bottom: 20px;">✅</div>
-        <h2 class="titulo-gestion" style="color: #28a745; margin-bottom: 20px;">¡Acción Realizada Correctamente!</h2>
-        <p style="font-size: 16px; color: #666; margin-bottom: 30px;">
-            La operación se ha completado exitosamente.
+
+        <!-- Icono según la acción -->
+        <div style="font-size: 80px; margin-bottom: 20px;"
+             th:classappend="${accion == 'eliminar' ? 'color: #dc3545;' : 'color: #28a745;'}">
+            <span th:if="${accion == 'crear'}">✅</span>
+            <span th:if="${accion == 'editar'}">✏️</span>
+            <span th:if="${accion == 'eliminar'}">🗑️</span>
+        </div>
+
+        <!-- Título según la acción -->
+        <h2 class="titulo-gestion" style="margin-bottom: 20px;"
+            th:styleappend="${accion == 'eliminar' ? 'color: #dc3545;' : 'color: #28a745;'}">
+            <span th:if="${accion == 'crear'}">¡Creado Exitosamente!</span>
+            <span th:if="${accion == 'editar'}">¡Actualizado Exitosamente!</span>
+            <span th:if="${accion == 'eliminar'}">¡Eliminado Exitosamente!</span>
+        </h2>
+
+        <!-- Mensaje según la acción y entidad -->
+        <p style="font-size: 18px; color: #333; margin-bottom: 10px;">
+            <span th:if="${accion == 'crear'}">
+                El <span th:text="${tipoEntidad}"></span> "<strong th:text="${nombreEntidad}"></strong>" ha sido creado correctamente.
+            </span>
+            <span th:if="${accion == 'editar'}">
+                El <span th:text="${tipoEntidad}"></span> "<strong th:text="${nombreEntidad}"></strong>" ha sido actualizado correctamente.
+            </span>
+            <span th:if="${accion == 'eliminar'}">
+                El <span th:text="${tipoEntidad}"></span> "<strong th:text="${nombreEntidad}"></strong>" ha sido eliminado correctamente.
+            </span>
         </p>
-        <a th:href="${tipoOrigen != null ? '/' + tipoOrigen : '/prendas'}"
-           class="btn-gestion"
-           style="padding: 12px 30px; text-decoration: none; font-size: 16px;">
-            🔙 Volver a Prendas
-        </a>
-        <a th:href="@{/dashboard}"
-           class="btn-gestion"
-           style="padding: 12px 30px; text-decoration: none; font-size: 16px; background-color: #6c757d; margin-left: 10px;">
-            🏠 Ir al Dashboard
-        </a>
+
+        <p style="font-size: 14px; color: #666; margin-bottom: 30px;">
+            La operación se ha completado exitosamente en la base de datos.
+        </p>
+
+        <!-- Botones de navegación -->
+        <div style="display: flex; gap: 15px; justify-content: center;">
+            <a th:href="${urlVolver != null ? urlVolver : (tipoOrigen != null ? '/' + tipoOrigen : '/prendas')}"
+               class="btn-gestion"
+               style="padding: 12px 30px; text-decoration: none; font-size: 16px;">
+                ✅ Confirmar
+            </a>
+        </div>
     </div>
 </div>
 
 <footer class="footer">
-    <p>&copy;Todos los derechos reservados 2025</p>
+    <p>&copy; Todos los derechos reservados 2025</p>
 </footer>
 </body>
 </html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/styles2.css}">
+    <title>Gestión de Proveedores</title>
+</head>
+<body>
+<header>
+    <div class="logo">
+        <img th:src="@{/img/LogoMP.png}" alt="logoEmpresa" width="100" height="100">
+        <h1>Gestión de Proveedores</h1>
+    </div>
+    <ol>
+        <li>
+            <a class="btn-db" th:href="@{/pantalla-inicial}" title="Ir a pantalla inicial" aria-label="Ir a pantalla inicial">
+                <img th:src="@{/img/dashboard.png}" alt="Dashboard" width="24" height="24">
+            </a>
+        </li>
+        <li>
+            <a class="btn-cs" th:href="@{/logout}" title="Cerrar sesión" aria-label="Cerrar sesión">
+                <img th:src="@{/img/salida.png}" alt="Salir" width="24" height="24">
+            </a>
+        </li>
+    </ol>
+</header>
+
+<div class="dashboard-content">
+    <div class="contenedor-crud">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 class="titulo-gestion">Administración de Proveedores</h2>
+            <a th:href="@{/proveedores/agregar}" class="btn-gestion" style="padding: 10px 20px; text-decoration: none;">➕ Agregar Proveedor</a>
+        </div>
+        <div class="tabla-container">
+            <h3 class="subtitulo-gestion">Lista de Proveedores</h3>
+            <div class="filtros-container">
+                <form th:action="@{/proveedores/filtrar/nombre}" method="get" class="buscador-container">
+                    <input type="text"
+                           name="nombre"
+                           class="input-buscar"
+                           placeholder="Buscar por nombre..."
+                           required>
+                    <button type="submit" class="btn-gestion">🔍</button>
+                </form>
+                <form th:action="@{/proveedores/filtrar/tipo}" method="get" class="filtro-talla-container">
+                    <input type="text"
+                           name="tipo"
+                           class="input-buscar"
+                           placeholder="Filtrar por tipo de prenda..."
+                           required>
+                    <button type="submit" class="btn-gestion">Filtrar</button>
+                </form>
+            </div>
+            <table class="tabla-crud">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Contacto</th>
+                    <th>Tipo de Prendas que Provee</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+                <tbody id="tablaProveedores">
+                <tr th:if="${proveedores == null || proveedores.isEmpty()}">
+                    <td colspan="5" style="text-align: center; padding: 40px; color: #666;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">📦</div>
+                        <p style="font-size: 18px; margin: 10px 0;">No hay proveedores disponibles</p>
+                        <p style="font-size: 14px; color: #999;">Haz clic en "Agregar Proveedor" para comenzar</p>
+                    </td>
+                </tr>
+                <tr th:each="proveedor : ${proveedores}">
+                    <td th:text="${proveedor.id}"></td>
+                    <td th:text="${proveedor.nombre}"></td>
+                    <td th:text="${proveedor.contacto}"></td>
+                    <td th:text="${proveedor.tiposPrendaAsString}"></td>
+                    <td class="acciones-td">
+                        <a th:href="@{/proveedores/editar/{id}(id=${proveedor.id})}" class="btn-accion btn-editar">✏️</a>
+                        <a th:href="@{/proveedores/eliminar/{id}(id=${proveedor.id})}" class="btn-accion btn-eliminar">🗑️</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>&copy; Todos los derechos reservados 2025</p>
+</footer>
+
+<script th:inline="javascript">
+    // Mostrar pop-up de confirmación si se eliminó un proveedor
+    /*<![CDATA[*/
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('eliminado') === 'true') {
+        alert('✅ ¡Proveedor eliminado exitosamente!\n\nEl proveedor ha sido eliminado correctamente de la base de datos.');
+        // Limpiar el parámetro de la URL sin recargar
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    /*]]>*/
+</script>
+</body>
+</html>

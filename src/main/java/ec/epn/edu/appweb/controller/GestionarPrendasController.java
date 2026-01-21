@@ -19,27 +19,6 @@ public class GestionarPrendasController {
         this.prendaDAO = prendaDAO;
         this.tipoPrendaDAO = tipoPrendaDAO;
     }
-    @GetMapping("/")
-    public String inicio() {
-        return "redirect:/dashboard";
-    }
-
-    @GetMapping("/login")
-    public String mostrarLogin() {
-        return "login";
-    }
-
-    @PostMapping("/login")
-    public String procesarLogin(@RequestParam String usuario, @RequestParam String password) {
-        // Por ahora, cualquier usuario/password funciona
-        // Más adelante puedes agregar validación real
-        return "redirect:/dashboard";
-    }
-
-    @GetMapping("/dashboard")
-    public String mostrarDashboard() {
-        return "dashboard";
-    }
 
     @GetMapping("/logout")
     public String cerrarSesion() {
@@ -49,14 +28,18 @@ public class GestionarPrendasController {
     @GetMapping("/prendas")
     public String listar(Model model) {
         model.addAttribute("prendas", prendaDAO.findAll());
+        model.addAttribute("tipoUrl", null);
         return "lista-prendas";
     }
 
     @GetMapping("/prendas/agregar")
-    public String agregar(@RequestParam(required = false) String tipo, Model model) {
+    public String agregar(@RequestParam(required = false) String tipo,
+                          @RequestParam(required = false) Long tipoPrendaId,
+                          Model model) {
         model.addAttribute("prenda", new Prenda());
         model.addAttribute("tipos", tipoPrendaDAO.findAll());
         model.addAttribute("tipoOrigen", tipo);
+        model.addAttribute("tipoPrendaId", tipoPrendaId);
         return "agregar-prenda";
     }
 
@@ -64,48 +47,74 @@ public class GestionarPrendasController {
     public String guardar(@ModelAttribute Prenda prenda, @RequestParam(required = false) String tipo) {
         prendaDAO.save(prenda);
 
-        // Redirigir a confirmación con el tipo
+        // Redirigir a la lista filtrada si hay tipo, o a todas las prendas si no
         if (tipo != null && !tipo.isEmpty()) {
-            return "redirect:/confirmar?tipo=" + tipo;
+            return "redirect:/" + tipo + "?creado=true";
         }
 
-        return "redirect:/confirmar";
+        return "redirect:/prendas?creado=true";
     }
 
     @GetMapping("/prendas/editar/{id}")
-    public String editar(@PathVariable Long id, Model model) {
+    public String editar(@PathVariable Long id,
+                         @RequestParam(required = false) String tipo,
+                         @RequestParam(required = false) Long tipoPrendaId,
+                         Model model) {
         model.addAttribute("prenda",
                 prendaDAO.findById(id).orElse(null));
         model.addAttribute("tipos",
                 tipoPrendaDAO.findAll());
+        model.addAttribute("tipoOrigen", tipo);
+        model.addAttribute("tipoPrendaId", tipoPrendaId);
         return "editar-prenda";
     }
 
     @PostMapping("/prendas/actualizar/{id}")
     public String actualizar(@PathVariable Long id,
-                             @ModelAttribute Prenda prenda) {
+                             @ModelAttribute Prenda prenda,
+                             @RequestParam(required = false) String tipo,
+                             @RequestParam(required = false) Long tipoPrendaId) {
         prenda.setId(id);
         prendaDAO.save(prenda);
-        return "redirect:/confirmar";
+
+        // Si hay tipo, redirigir a esa lista filtrada
+        if (tipo != null && !tipo.isEmpty()) {
+            return "redirect:/" + tipo + "?actualizado=true";
+        }
+
+        return "redirect:/prendas?actualizado=true";
     }
 
     @GetMapping("/prendas/eliminar/{id}")
-    public String mostrarMensajeEliminacion(@PathVariable Long id, Model model) {
+    public String mostrarMensajeEliminacion(@PathVariable Long id,
+                                             @RequestParam(required = false) String tipo,
+                                             @RequestParam(required = false) Long tipoPrendaId,
+                                             Model model) {
         Prenda prenda = prendaDAO.findById(id).orElse(null);
         model.addAttribute("prenda", prenda);
+        model.addAttribute("tipoOrigen", tipo);
+        model.addAttribute("tipoPrendaId", tipoPrendaId);
 
         return "eliminar-prenda";
     }
 
     @GetMapping("/prendas/eliminar/confirmar/{id}")
-    public String eliminarPrenda(@PathVariable Long id) {
+    public String eliminarPrenda(@PathVariable Long id,
+                                  @RequestParam(required = false) String tipo,
+                                  @RequestParam(required = false) Long tipoPrendaId) {
 
         Prenda prenda = prendaDAO.findById(id).orElse(null);
+        String nombrePrenda = "desconocida";
         if (prenda != null) {
+            nombrePrenda = prenda.getNombre();
             prendaDAO.eliminarPrenda(prenda);
         }
 
-        return "redirect:/confirmar";
+        if (tipo != null && !tipo.isEmpty()) {
+            return "redirect:/" + tipo + "?eliminado=true";
+        }
+
+        return "redirect:/prendas?eliminado=true";
     }
 
     @GetMapping("/prendas/detalle/{id}")
@@ -119,8 +128,15 @@ public class GestionarPrendasController {
     }
 
     @GetMapping("/confirmar")
-    public String mostrarConfirmacion(@RequestParam(required = false) String tipo, Model model) {
+    public String mostrarConfirmacion(@RequestParam(required = false) String tipo,
+                                       @RequestParam(required = false) String accion,
+                                       @RequestParam(required = false) String nombre,
+                                       Model model) {
         model.addAttribute("tipoOrigen", tipo);
+        model.addAttribute("accion", accion != null ? accion : "crear");
+        model.addAttribute("nombreEntidad", nombre != null ? nombre : "prenda");
+        model.addAttribute("tipoEntidad", "prenda");
+        model.addAttribute("urlVolver", tipo != null ? "/" + tipo : "/prendas");
         return "confirmar-accion";
     }
 
@@ -132,6 +148,7 @@ public class GestionarPrendasController {
         model.addAttribute("prendas", hoodies);
         model.addAttribute("tipoPrendaNombre", "Hoodies");
         model.addAttribute("tipoUrl", "hoddies");
+        model.addAttribute("tipoPrendaId", 4L);
         return "lista-prendas";
     }
 
@@ -142,6 +159,7 @@ public class GestionarPrendasController {
         model.addAttribute("prendas", camisetas);
         model.addAttribute("tipoPrendaNombre", "Camisetas");
         model.addAttribute("tipoUrl", "camisetas");
+        model.addAttribute("tipoPrendaId", 1L);
         return "lista-prendas";
     }
 
@@ -152,6 +170,7 @@ public class GestionarPrendasController {
         model.addAttribute("prendas", gorras);
         model.addAttribute("tipoPrendaNombre", "Gorras");
         model.addAttribute("tipoUrl", "gorras");
+        model.addAttribute("tipoPrendaId", 2L);
         return "lista-prendas";
     }
 
@@ -162,6 +181,7 @@ public class GestionarPrendasController {
         model.addAttribute("prendas", pantalones);
         model.addAttribute("tipoPrendaNombre", "Pantalones");
         model.addAttribute("tipoUrl", "pantalones");
+        model.addAttribute("tipoPrendaId", 3L);
         return "lista-prendas";
     }
 
@@ -178,10 +198,12 @@ public class GestionarPrendasController {
     @GetMapping("/prendas/filtrar/nombre")
     public String filtrarPrendaNombre(
             @RequestParam("nombre") String nombre,
+            @RequestParam(required = false) String tipo,
             Model model) {
 
         List<Prenda> prendas = prendaDAO.obtenerPrendasNombre(nombre);
         model.addAttribute("prendas", prendas);
+        model.addAttribute("tipoUrl", tipo);
 
         return "lista-prendas";
     }
@@ -189,10 +211,12 @@ public class GestionarPrendasController {
     @GetMapping("/prendas/filtrar/talla")
     public String filtrarPrendaTalla(
             @RequestParam("talla") String talla,
+            @RequestParam(required = false) String tipo,
             Model model) {
 
         List<Prenda> prendas = prendaDAO.obtenerPrendasTalla(talla);
         model.addAttribute("prendas", prendas);
+        model.addAttribute("tipoUrl", tipo);
 
         return "lista-prendas";
     }

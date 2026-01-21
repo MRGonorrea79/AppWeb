@@ -14,7 +14,7 @@
     </div>
     <ol>
         <li>
-            <a class="btn-db" th:href="@{/dashboard}" title="Ir al dashboard" aria-label="Ir al dashboard">
+            <a class="btn-db" th:href="@{/pantalla-inicial}" title="Ir a pantalla inicial" aria-label="Ir a pantalla inicial">
                 <img th:src="@{/img/dashboard.png}" alt="Dashboard" width="24" height="24">
             </a>
         </li>
@@ -31,6 +31,8 @@
         <h2 class="titulo-gestion">Formulario de Nueva Prenda</h2>
 
         <form th:action="@{/prendas}" th:object="${prenda}" method="post" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+
+            <input type="hidden" name="tipo" th:value="${tipoOrigen}">
 
             <div style="margin-bottom: 15px;">
                 <label style="display: block; margin-bottom: 5px; font-weight: bold;">Nombre de la Prenda:</label>
@@ -59,14 +61,21 @@
             <div style="margin-bottom: 15px;">
                 <label style="display: block; margin-bottom: 5px; font-weight: bold;">Tipo de Prenda:</label>
                 <select th:field="*{tipoPrenda.id}"
+                        th:disabled="${tipoPrendaId != null}"
                         required
                         style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
                     <option value="">Seleccione un tipo</option>
                     <option th:each="tipo : ${tipos}"
                             th:value="${tipo.id}"
-                            th:text="${tipo.descripcion}">
+                            th:text="${tipo.descripcion}"
+                            th:selected="${tipoPrendaId != null && tipo.id == tipoPrendaId}">
                     </option>
                 </select>
+                <!-- Campo oculto para enviar el tipoPrendaId cuando el select está deshabilitado -->
+                <input type="hidden" name="tipoPrenda.id" th:value="${tipoPrendaId}" th:if="${tipoPrendaId != null}">
+                <small th:if="${tipoPrendaId != null}" style="color: #28a745; font-size: 12px; display: block; margin-top: 5px;">
+                    ✓ Tipo pre-seleccionado según la categoría actual
+                </small>
             </div>
 
             <div style="margin-bottom: 15px;">

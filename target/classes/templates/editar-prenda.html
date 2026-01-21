@@ -12,6 +12,8 @@
 
     <form id="formEditar" class="form-crud" th:action="@{'/prendas/actualizar/' + ${prenda.id}}" th:object="${prenda}" method="post">
         <input type="hidden" th:field="*{id}">
+        <input type="hidden" name="tipo" th:value="${tipoOrigen}">
+        <input type="hidden" name="tipoPrendaId" th:value="${tipoPrendaId}">
 
         <div class="form-group">
             <label for="nombre">Nombre del Hoodie:</label>
@@ -50,17 +52,22 @@
             </select>
         </div>
 
-        <div class="form-group form-group-imagen">
-            <label for="imagen">Imagen del Hoodie:</label>
-            <input type="file" id="imagen" name="imagen" accept="image/*">
-            <div id="preview-container" class="preview-container">
-                <img id="preview-imagen" class="preview-imagen" th:src="${prenda.imagenUrl}" alt="Vista previa" th:if="${prenda.imagenUrl != null}">
-            </div>
+        <div class="form-group">
+            <label for="imagenUrl">URL de Imagen:</label>
+            <input type="url"
+                   id="imagenUrl"
+                   name="imagenUrl"
+                   th:field="*{imagenUrl}"
+                   placeholder="https://ejemplo.com/imagen.jpg"
+                   required>
+            <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">
+                Ingresa la URL de la imagen de la prenda
+            </small>
         </div>
 
         <div class="form-buttons">
             <button type="submit" class="btn-gestion btn-guardar">Guardar cambios</button>
-            <button type="button" class="btn-gestion btn-cancelar">Cancelar</button>
+            <a th:href="${tipoOrigen != null ? '/' + tipoOrigen : '/prendas'}" class="btn-gestion btn-cancelar">Cancelar</a>
         </div>
     </form>
 </div>

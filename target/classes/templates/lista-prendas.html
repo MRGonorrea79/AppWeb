@@ -14,7 +14,7 @@
     </div>
     <ol>
         <li>
-            <a class="btn-db" th:href="@{/dashboard}" title="Ir al dashboard" aria-label="Ir al dashboard">
+            <a class="btn-db" th:href="@{/pantalla-inicial}" title="Ir a pantalla inicial" aria-label="Ir a pantalla inicial">
                 <img th:src="@{/img/dashboard.png}" alt="Dashboard" width="24" height="24">
             </a>
         </li>
@@ -30,12 +30,13 @@
     <div class="contenedor-crud">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h2 class="titulo-gestion" th:text="'Administración de ' + ${tipoPrendaNombre ?: 'Prendas'}">Administración de Prendas</h2>
-            <a th:href="@{/prendas/agregar(tipo=${tipoUrl})}" class="btn-gestion" style="padding: 10px 20px; text-decoration: none;">➕ Agregar Prenda</a>
+            <a th:href="${tipoUrl != null ? '/prendas/agregar?tipo=' + tipoUrl + '&tipoPrendaId=' + tipoPrendaId : '/prendas/agregar'}" class="btn-gestion" style="padding: 10px 20px; text-decoration: none;">➕ Agregar Prenda</a>
         </div>
         <div class="tabla-container">
             <h3 class="subtitulo-gestion" th:text="'Lista de ' + ${tipoPrendaNombre ?: 'Prendas'}">Lista de Prendas</h3>
             <div class="filtros-container">
                 <form th:action="@{/prendas/filtrar/nombre}" method="get" class="buscador-container">
+                    <input type="hidden" name="tipo" th:value="${tipoUrl}" th:if="${tipoUrl != null}">
                     <input type="text"
                            name="nombre"
                            class="input-buscar"
@@ -44,6 +45,7 @@
                     <button type="submit" class="btn-gestion">🔍</button>
                 </form>
                 <form th:action="@{/prendas/filtrar/talla}" method="get" class="filtro-talla-container">
+                    <input type="hidden" name="tipo" th:value="${tipoUrl}" th:if="${tipoUrl != null}">
                     <select name="talla" class="select-filtro" required>
                         <option value="">Seleccione talla</option>
                         <option value="XS">XS</option>
@@ -89,8 +91,8 @@
                     <td th:text="${prenda.stock}"></td>
                     <td th:text="${prenda.tipoPrenda.descripcion}"></td>
                     <td class="acciones-td">
-                        <a th:href="@{/prendas/editar/{id}(id=${prenda.id})}" class="btn-accion btn-editar">✏️</a>
-                        <a th:href="@{/prendas/eliminar/{id}(id=${prenda.id})}" class="btn-accion btn-eliminar" onclick="return confirm('¿Eliminar prenda?')">🗑️</a>
+                        <a th:href="${tipoUrl != null ? '/prendas/editar/' + prenda.id + '?tipo=' + tipoUrl + '&tipoPrendaId=' + tipoPrendaId : '/prendas/editar/' + prenda.id}" class="btn-accion btn-editar">✏️</a>
+                        <a th:href="${tipoUrl != null ? '/prendas/eliminar/' + prenda.id + '?tipo=' + tipoUrl + '&tipoPrendaId=' + tipoPrendaId : '/prendas/eliminar/' + prenda.id}" class="btn-accion btn-eliminar">🗑️</a>
                         <a th:href="@{/prendas/{id}(id=${prenda.id})}" class="btn-detalle">Ver Detalle</a>
                     </td>
                 </tr>
@@ -103,5 +105,23 @@
 <footer class="footer">
     <p>&copy;Todos los derechos reservados 2025</p>
 </footer>
+
+<script th:inline="javascript">
+    // Mostrar pop-ups de confirmación según la acción realizada
+    /*<![CDATA[*/
+    const urlParams = new URLSearchParams(window.location.search);
+
+    if (urlParams.get('eliminado') === 'true') {
+        alert('✅ ¡Prenda eliminada exitosamente!\n\nLa prenda ha sido eliminada correctamente de la base de datos.');
+        window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (urlParams.get('creado') === 'true') {
+        alert('✅ ¡Prenda creada exitosamente!\n\nLa prenda ha sido agregada correctamente a la base de datos.');
+        window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (urlParams.get('actualizado') === 'true') {
+        alert('✅ ¡Prenda actualizada exitosamente!\n\nLa prenda ha sido actualizada correctamente en la base de datos.');
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    /*]]>*/
+</script>
 </body>
 </html>
