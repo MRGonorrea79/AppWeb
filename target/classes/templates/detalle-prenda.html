@@ -5,6 +5,141 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" th:href="@{/styles2.css}">
     <title>Detalle de Prenda</title>
+    <style>
+        .detalle-container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .detalle-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            color: white;
+            text-align: center;
+        }
+        .detalle-header h2 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: bold;
+        }
+        .detalle-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        .detalle-imagen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .detalle-imagen img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            object-fit: cover;
+        }
+        .detalle-info {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .info-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .info-item label {
+            display: block;
+            font-weight: bold;
+            color: #555;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        .info-item span {
+            display: block;
+            font-size: 18px;
+            color: #333;
+            font-weight: 500;
+        }
+        .info-precio {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+        }
+        .info-precio span {
+            color: #2e7d32;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .detalle-acciones {
+            padding: 30px;
+            background: #f8f9fa;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            border-top: 1px solid #e0e0e0;
+        }
+        .btn-accion {
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-volver {
+            background: #667eea;
+            color: white;
+        }
+        .btn-volver:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+        .btn-editar {
+            background: #ff9800;
+            color: white;
+        }
+        .btn-editar:hover {
+            background: #f57c00;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(255, 152, 0, 0.3);
+        }
+        .badge-stock {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .stock-disponible {
+            background: #4caf50;
+            color: white;
+        }
+        .stock-bajo {
+            background: #ff9800;
+            color: white;
+        }
+        .stock-agotado {
+            background: #f44336;
+            color: white;
+        }
+        @media (max-width: 768px) {
+            .detalle-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
 <header>
@@ -12,24 +147,87 @@
         <img th:src="@{/img/LogoMP.png}" alt="logoEmpresa" width="100" height="100">
         <h1>Detalle de Prenda</h1>
     </div>
+    <ol>
+        <li>
+            <a class="btn-db" th:href="@{/pantalla-inicial}" title="Ir a pantalla inicial" aria-label="Ir a pantalla inicial">
+                <img th:src="@{/img/dashboard.png}" alt="Dashboard" width="24" height="24">
+            </a>
+        </li>
+        <li>
+            <a class="btn-cs" th:href="@{/logout}" title="Cerrar sesión" aria-label="Cerrar sesión">
+                <img th:src="@{/img/salida.png}" alt="Salir" width="24" height="24">
+            </a>
+        </li>
+    </ol>
 </header>
 
-<div th:if="${prenda != null}" class="detalle-prenda-container">
-    <!-- Verifica que el objeto 'prenda' tenga los atributos necesarios -->
-    <h2 th:text="${prenda.nombre}">Nombre de la Prenda</h2>
-    <p><strong>ID:</strong> <span th:text="${prenda.id}">1</span></p>
-    <p><strong>Descripción:</strong> <span th:text="${prenda.tipoPrenda != null ? prenda.tipoPrenda.descripcion : 'Sin descripción'}">Descripción de la prenda</span></p>
-    <p><strong>Precio:</strong> $<span th:text="${prenda.precio}">0.00</span></p>
-    <p><strong>Talla:</strong> <span th:text="${prenda.talla}">M</span></p>
-    <p><strong>Tipo:</strong> <span th:text="${prenda.tipoPrenda != null ? prenda.tipoPrenda.nombre : 'N/A'}">Camiseta</span></p>
-    <a th:href="@{/prendas}" class="btn-volver">Volver a la lista</a>
+<div class="dashboard-content">
+    <div th:if="${prenda != null}" class="detalle-container">
+        <div class="detalle-header">
+            <h2 th:text="${prenda.nombre}">Nombre de la Prenda</h2>
+            <p th:text="${prenda.tipoPrenda != null ? prenda.tipoPrenda.descripcion : 'Prenda'}">Tipo de prenda</p>
+        </div>
+
+        <div class="detalle-content">
+            <div class="detalle-imagen">
+                <img th:src="${prenda.imagenUrl}"
+                     th:alt="${prenda.nombre}"
+                     onerror="this.src='https://via.placeholder.com/400x400?text=Sin+Imagen'">
+            </div>
+
+            <div class="detalle-info">
+                <div class="info-item">
+                    <label>ID</label>
+                    <span th:text="${prenda.id}">1</span>
+                </div>
+
+                <div class="info-item">
+                    <label>Tipo de Prenda</label>
+                    <span th:text="${prenda.tipoPrenda != null ? prenda.tipoPrenda.descripcion : 'N/A'}">Camiseta</span>
+                </div>
+
+                <div class="info-item">
+                    <label>Talla</label>
+                    <span th:text="${prenda.talla}">M</span>
+                </div>
+
+                <div class="info-item info-precio">
+                    <label>Precio</label>
+                    <span>$<span th:text="${#numbers.formatDecimal(prenda.precio, 1, 2)}">0.00</span></span>
+                </div>
+
+                <div class="info-item">
+                    <label>Stock Disponible</label>
+                    <span>
+                        <span th:text="${prenda.stock}">0</span> unidades
+                        <span th:if="${prenda.stock > 10}" class="badge-stock stock-disponible">En Stock</span>
+                        <span th:if="${prenda.stock > 0 && prenda.stock <= 10}" class="badge-stock stock-bajo">Stock Bajo</span>
+                        <span th:if="${prenda.stock == 0}" class="badge-stock stock-agotado">Agotado</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="detalle-acciones">
+            <a th:href="${tipoUrl != null ? '/' + tipoUrl : '/prendas'}" class="btn-accion btn-volver">
+                🔙 Volver a la Lista
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${prenda == null}" class="detalle-container">
+        <div class="detalle-header">
+            <h2>⚠️ Prenda no encontrada</h2>
+        </div>
+        <div style="padding: 40px; text-align: center;">
+            <p style="font-size: 18px; color: #666;">No se encontró la prenda solicitada. Puede que haya sido eliminada o el identificador sea incorrecto.</p>
+            <a th:href="@{/prendas}" class="btn-accion btn-volver" style="margin-top: 20px;">🔙 Volver a la lista</a>
+        </div>
+    </div>
 </div>
 
-<div th:if="${prenda == null}" class="detalle-prenda-container">
-    <h2>Prenda no encontrada</h2>
-    <p>No se encontró la prenda solicitada. Puede que haya sido eliminada o el identificador sea incorrecto.</p>
-    <a th:href="@{/prendas}" class="btn-volver">Volver a la lista</a>
-</div>
-
+<footer class="footer">
+    <p>&copy; Todos los derechos reservados 2025</p>
+</footer>
 </body>
 </html>

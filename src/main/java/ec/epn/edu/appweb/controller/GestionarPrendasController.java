@@ -44,8 +44,16 @@ public class GestionarPrendasController {
     }
 
     @PostMapping("/prendas")
-    public String guardar(@ModelAttribute Prenda prenda, @RequestParam(required = false) String tipo) {
+    public String guardar(@ModelAttribute Prenda prenda,
+                          @RequestParam(required = false) String tipo,
+                          @RequestParam(required = false) Long tipoPrendaId) {
         prendaDAO.save(prenda);
+
+        // Usar tipoPrendaId como prioridad
+        if (tipoPrendaId != null) {
+            String rutaTipo = mapearTipoPrendaIdARuta(tipoPrendaId);
+            return "redirect:/" + rutaTipo + "?creado=true";
+        }
 
         // Redirigir a la lista filtrada si hay tipo, o a todas las prendas si no
         if (tipo != null && !tipo.isEmpty()) {
@@ -77,13 +85,20 @@ public class GestionarPrendasController {
         prenda.setId(id);
         prendaDAO.save(prenda);
 
-        // Si hay tipo, redirigir a esa lista filtrada
-        if (tipo != null && !tipo.isEmpty()) {
-            return "redirect:/" + tipo + "?actualizado=true";
-        }
+        // Debug logs
+        System.out.println("=== ACTUALIZANDO PRENDA ===");
+        System.out.println("ID: " + id);
+        System.out.println("tipo recibido: " + tipo);
+        System.out.println("tipoPrendaId recibido: " + tipoPrendaId);
+        System.out.println("tipoPrendaId de la prenda: " + prenda.getTipoPrenda().getId());
 
-        return "redirect:/prendas?actualizado=true";
+        // OBTENER EL TIPO DE PRENDA DIRECTAMENTE DE LA PRENDA ACTUALIZADA
+        Long tipoPrendaIdReal = prenda.getTipoPrenda().getId();
+        String rutaTipo = mapearTipoPrendaIdARuta(tipoPrendaIdReal);
+        System.out.println("Redirigiendo a: /" + rutaTipo + "?actualizado=true");
+        return "redirect:/" + rutaTipo + "?actualizado=true";
     }
+
 
     @GetMapping("/prendas/eliminar/{id}")
     public String mostrarMensajeEliminacion(@PathVariable Long id,
@@ -103,18 +118,40 @@ public class GestionarPrendasController {
                                   @RequestParam(required = false) String tipo,
                                   @RequestParam(required = false) Long tipoPrendaId) {
 
+        // Debug logs
+        System.out.println("=== ELIMINANDO PRENDA ===");
+        System.out.println("ID: " + id);
+        System.out.println("tipo recibido: " + tipo);
+        System.out.println("tipoPrendaId recibido: " + tipoPrendaId);
+
         Prenda prenda = prendaDAO.findById(id).orElse(null);
-        String nombrePrenda = "desconocida";
         if (prenda != null) {
-            nombrePrenda = prenda.getNombre();
+            // OBTENER EL TIPO DE PRENDA DIRECTAMENTE DE LA PRENDA
+            Long tipoPrendaIdReal = prenda.getTipoPrenda().getId();
+            System.out.println("tipoPrendaId de la prenda: " + tipoPrendaIdReal);
+
             prendaDAO.eliminarPrenda(prenda);
+
+            // Usar el ID real de la prenda para redirigir
+            String rutaTipo = mapearTipoPrendaIdARuta(tipoPrendaIdReal);
+            System.out.println("Redirigiendo a: /" + rutaTipo + "?eliminado=true");
+            return "redirect:/" + rutaTipo + "?eliminado=true";
         }
 
-        if (tipo != null && !tipo.isEmpty()) {
-            return "redirect:/" + tipo + "?eliminado=true";
-        }
-
+        // Si no se encuentra la prenda, redirigir a la lista general
+        System.out.println("Prenda no encontrada, redirigiendo a /prendas");
         return "redirect:/prendas?eliminado=true";
+    }
+
+    // Método helper para mapear tipoPrendaId a la ruta correspondiente
+    private String mapearTipoPrendaIdARuta(Long tipoPrendaId) {
+        return switch (tipoPrendaId.intValue()) {
+            case 1 -> "camisetas";
+            case 2 -> "gorras";
+            case 3 -> "pantalones";
+            case 4 -> "hoddies";
+            default -> "prendas";
+        };
     }
 
     @GetMapping("/prendas/detalle/{id}")
@@ -186,24 +223,31 @@ public class GestionarPrendasController {
     }
 
     @GetMapping("/prendas/{id}")
-    public String detallePrenda(@PathVariable Long id, Model model) {
+    public String detallePrenda(@PathVariable Long id,
+                                 @RequestParam(required = false) String tipo,
+                                 @RequestParam(required = false) Long tipoPrendaId,
+                                 Model model) {
         return prendaDAO.findById(id)
                 .map(prenda -> {
                     model.addAttribute("prenda", prenda);
+                    model.addAttribute("tipoUrl", tipo);
+                    model.addAttribute("tipoPrendaId", tipoPrendaId);
                     return "detalle-prenda";
                 })
-                .orElse("error"); // Redirigir a una página de error si no se encuentra la prenda
+                .orElse("error");
     }
 
     @GetMapping("/prendas/filtrar/nombre")
     public String filtrarPrendaNombre(
             @RequestParam("nombre") String nombre,
             @RequestParam(required = false) String tipo,
+            @RequestParam(required = false) Long tipoPrendaId,
             Model model) {
 
         List<Prenda> prendas = prendaDAO.obtenerPrendasNombre(nombre);
         model.addAttribute("prendas", prendas);
         model.addAttribute("tipoUrl", tipo);
+        model.addAttribute("tipoPrendaId", tipoPrendaId);
 
         return "lista-prendas";
     }
@@ -212,11 +256,13 @@ public class GestionarPrendasController {
     public String filtrarPrendaTalla(
             @RequestParam("talla") String talla,
             @RequestParam(required = false) String tipo,
+            @RequestParam(required = false) Long tipoPrendaId,
             Model model) {
 
         List<Prenda> prendas = prendaDAO.obtenerPrendasTalla(talla);
         model.addAttribute("prendas", prendas);
         model.addAttribute("tipoUrl", tipo);
+        model.addAttribute("tipoPrendaId", tipoPrendaId);
 
         return "lista-prendas";
     }

@@ -37,6 +37,7 @@
             <div class="filtros-container">
                 <form th:action="@{/prendas/filtrar/nombre}" method="get" class="buscador-container">
                     <input type="hidden" name="tipo" th:value="${tipoUrl}" th:if="${tipoUrl != null}">
+                    <input type="hidden" name="tipoPrendaId" th:value="${tipoPrendaId}" th:if="${tipoPrendaId != null}">
                     <input type="text"
                            name="nombre"
                            class="input-buscar"
@@ -46,6 +47,7 @@
                 </form>
                 <form th:action="@{/prendas/filtrar/talla}" method="get" class="filtro-talla-container">
                     <input type="hidden" name="tipo" th:value="${tipoUrl}" th:if="${tipoUrl != null}">
+                    <input type="hidden" name="tipoPrendaId" th:value="${tipoPrendaId}" th:if="${tipoPrendaId != null}">
                     <select name="talla" class="select-filtro" required>
                         <option value="">Seleccione talla</option>
                         <option value="XS">XS</option>
@@ -93,7 +95,7 @@
                     <td class="acciones-td">
                         <a th:href="${tipoUrl != null ? '/prendas/editar/' + prenda.id + '?tipo=' + tipoUrl + '&tipoPrendaId=' + tipoPrendaId : '/prendas/editar/' + prenda.id}" class="btn-accion btn-editar">✏️</a>
                         <a th:href="${tipoUrl != null ? '/prendas/eliminar/' + prenda.id + '?tipo=' + tipoUrl + '&tipoPrendaId=' + tipoPrendaId : '/prendas/eliminar/' + prenda.id}" class="btn-accion btn-eliminar">🗑️</a>
-                        <a th:href="@{/prendas/{id}(id=${prenda.id})}" class="btn-detalle">Ver Detalle</a>
+                        <a th:href="${tipoUrl != null ? '/prendas/' + prenda.id + '?tipo=' + tipoUrl + '&tipoPrendaId=' + tipoPrendaId : '/prendas/' + prenda.id}" class="btn-detalle">Ver Detalle</a>
                     </td>
                 </tr>
                 </tbody>

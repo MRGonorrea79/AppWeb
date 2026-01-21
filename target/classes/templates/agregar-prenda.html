@@ -33,6 +33,7 @@
         <form th:action="@{/prendas}" th:object="${prenda}" method="post" style="max-width: 600px; margin: 0 auto; padding: 20px;">
 
             <input type="hidden" name="tipo" th:value="${tipoOrigen}">
+            <input type="hidden" name="tipoPrendaId" th:value="${tipoPrendaId}">
 
             <div style="margin-bottom: 15px;">
                 <label style="display: block; margin-bottom: 5px; font-weight: bold;">Nombre de la Prenda:</label>
@@ -60,7 +61,7 @@
 
             <div style="margin-bottom: 15px;">
                 <label style="display: block; margin-bottom: 5px; font-weight: bold;">Tipo de Prenda:</label>
-                <select th:field="*{tipoPrenda.id}"
+                <select name="tipoPrenda.id"
                         th:disabled="${tipoPrendaId != null}"
                         required
                         style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
